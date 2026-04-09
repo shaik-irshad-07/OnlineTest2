@@ -1,0 +1,116 @@
+import java.util.*;
+
+
+class LibraryException extends Exception {
+    public LibraryException(String message) {
+        super(message);
+    }
+}
+class Book {
+    private int id;
+    private String title;
+    private String author;
+    private boolean available;
+
+    public Book(int id, String title, String author, boolean available) {
+        this.id = id;
+        this.title = title;
+        this.author = author;
+        this.available = available;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public boolean isAvailable() {
+        return available;
+    }
+
+    public void setAvailable(boolean status) {
+        this.available = status;
+    }
+
+    public String toString() {
+        return id + " - " + title + " by " + author + 
+               " | " + (available ? "Available" : "Issued");
+    }
+}
+
+
+public class LibraryManagement {
+
+    static ArrayList<Book> books = new ArrayList<>();
+
+    
+    public static void addBook(Book book) {
+        books.add(book);
+    }
+
+    
+    public static void issueBook(int id) throws LibraryException {
+        for (Book b : books) {
+            if (b.getId() == id) {
+                if (!b.isAvailable()) {
+                    throw new LibraryException("Book already issued!");
+                }
+                b.setAvailable(false);
+                System.out.println("Book issued successfully.");
+                return;
+            }
+        }
+        throw new LibraryException("Book not found!");
+    }
+
+   
+    public static void returnBook(int id) throws LibraryException {
+        for (Book b : books) {
+            if (b.getId() == id) {
+                if (b.isAvailable()) {
+                    throw new LibraryException("Invalid return. Book already in library.");
+                }
+                b.setAvailable(true);
+                System.out.println("Book returned successfully.");
+                return;
+            }
+        }
+        throw new LibraryException("Book not found!");
+    }
+
+    
+    public static void displayAvailableBooks() {
+        System.out.println("\nAvailable Books:");
+        for (Book b : books) {
+            if (b.isAvailable()) {
+                System.out.println(b);
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+
+        
+        addBook(new Book(1, "Java Basics", "James", true));
+        addBook(new Book(2, "Python Guide", "Guido", true));
+        addBook(new Book(3, "DSA", "Mark", true));
+        addBook(new Book(4, "Operating System", "Silberschatz", true));
+        addBook(new Book(5, "DBMS", "Navathe", true));
+
+        displayAvailableBooks();
+
+        try {
+            issueBook(2);
+            issueBook(2); // will throw exception
+        } catch (LibraryException e) {
+            System.out.println(e.getMessage());
+        }
+
+        try {
+            returnBook(2);
+        } catch (LibraryException e) {
+            System.out.println(e.getMessage());
+        }
+
+        displayAvailableBooks();
+    }
+}
